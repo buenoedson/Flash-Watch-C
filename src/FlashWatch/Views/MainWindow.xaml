@@ -1,0 +1,309 @@
+<Window x:Class="FlashWatch.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FlashWatch.ViewModels"
+        Title="{Binding WindowTitle}"
+        Width="1400"
+        Height="860"
+        MinWidth="1000"
+        MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="#F6F7F9">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="RowSeverityStyle" TargetType="DataGridRow">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Severity}" Value="{x:Static vm:RowSeverity.Suspicious}">
+                    <Setter Property="Background" Value="#FDE7E9"/>
+                    <Setter Property="Foreground" Value="#A80000"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="{x:Static vm:RowSeverity.Fast}">
+                    <Setter Property="Background" Value="#FFF4D6"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="{x:Static vm:RowSeverity.Noise}">
+                    <Setter Property="Foreground" Value="#888888"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="KpiCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D4D8DF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="MinWidth" Value="160"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel LastChildFill="True">
+        <!-- Barra Superior Linha 1 -->
+        <Grid DockPanel.Dock="Top" Margin="8,8,8,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="{Binding StartButtonText}"
+                        Command="{Binding ToggleStartCommand}"
+                        Width="195"
+                        Height="30"
+                        FontWeight="SemiBold"/>
+                <Button Content="{Binding PauseButtonText}"
+                        Command="{Binding TogglePauseCommand}"
+                        Width="95"
+                        Height="30"
+                        Margin="6,0,10,0"/>
+                <Border CornerRadius="3" Padding="10,5" VerticalAlignment="Center">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="#C5221F"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAdmin}" Value="True">
+                                    <Setter Property="Background" Value="#1E8E3E"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding AdminBadgeText}"
+                               Foreground="White"
+                               FontWeight="Bold"
+                               FontSize="11"/>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="📊 Exportar / Abrir Relatório"
+                        Command="{Binding ExportOpenCommand}"
+                        Padding="10,4"
+                        Height="30"
+                        Margin="0,0,4,0"/>
+                <Button Content="📂 Abrir Pasta da Sessão"
+                        Command="{Binding OpenFolderCommand}"
+                        Padding="10,4"
+                        Height="30"
+                        Margin="0,0,4,0"/>
+                <Button Content="📁 Pasta…"
+                        Command="{Binding ChangeOutputDirCommand}"
+                        Padding="10,4"
+                        Height="30"
+                        Margin="0,0,4,0"/>
+                <Button Content="⚡ Autoteste (S4)"
+                        Command="{Binding AutotestCommand}"
+                        Padding="10,4"
+                        Height="30"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Barra Superior Linha 2 (Filtros e Métricas) -->
+        <WrapPanel DockPanel.Dock="Top" Margin="8,2,8,6" VerticalAlignment="Center">
+            <TextBlock Text="Limite Rápida (s):" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBox Text="{Binding LimitText, UpdateSourceTrigger=LostFocus}"
+                     Width="58"
+                     Height="24"
+                     VerticalContentAlignment="Center"
+                     KeyDown="LimitTextBox_KeyDown"/>
+            <ComboBox ItemsSource="{Binding MetricOptions}"
+                      SelectedItem="{Binding SelectedMetricDisplay}"
+                      Width="195"
+                      Height="24"
+                      Margin="8,0,8,0"/>
+            <CheckBox Content="Apenas Rápidas (&lt;= Limite)"
+                      IsChecked="{Binding OnlyFast}"
+                      VerticalAlignment="Center"
+                      Margin="4,0,10,0"/>
+            <CheckBox Content="Ocultar Ruído (Tooltips/IME/Cloaked)"
+                      IsChecked="{Binding HideNoise}"
+                      VerticalAlignment="Center"
+                      Margin="0,0,10,0"/>
+            <CheckBox Content="Apenas Alertas/Não Confiáveis"
+                      IsChecked="{Binding OnlyUntrusted}"
+                      VerticalAlignment="Center"/>
+        </WrapPanel>
+
+        <!-- Banner Modo Limitado -->
+        <Border DockPanel.Dock="Top"
+                Background="#C5221F"
+                Padding="10,6"
+                Visibility="{Binding ShowLimitedBanner, Converter={StaticResource BoolToVis}}">
+            <DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Right"
+                        Content="Reiniciar como Administrador"
+                        Command="{Binding RelaunchAdminCommand}"
+                        Padding="10,3"
+                        FontWeight="SemiBold"/>
+                <TextBlock Text="MODO LIMITADO: sem ETW. Processos que terminarem antes da leitura ficarão SEM linha de comando, e a aba de Processos Curtos é apenas aproximada (polling)."
+                           Foreground="White"
+                           FontWeight="Bold"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center"
+                           Margin="0,0,12,0"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Cards KPI -->
+        <WrapPanel DockPanel.Dock="Top" Margin="8,6,8,6">
+            <Border Style="{StaticResource KpiCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding KpiTotalWindows}" FontSize="22" FontWeight="Bold"/>
+                    <TextBlock Text="Total de Janelas" FontSize="11" Foreground="#555555"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource KpiCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding KpiFastWindows}" FontSize="22" FontWeight="Bold"/>
+                    <TextBlock Text="Janelas Rápidas (&lt;= Limite)" FontSize="11" Foreground="#555555"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource KpiCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding KpiShortProcesses}" FontSize="22" FontWeight="Bold"/>
+                    <TextBlock Text="Processos Curtos (ETW)" FontSize="11" Foreground="#555555"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource KpiCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding KpiShotsSaved}" FontSize="22" FontWeight="Bold"/>
+                    <TextBlock Text="Prints Salvos" FontSize="11" Foreground="#555555"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource KpiCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding KpiErrorsText}" FontSize="22" FontWeight="Bold"/>
+                    <TextBlock Text="Erros / Pendentes" FontSize="11" Foreground="#555555"/>
+                </StackPanel>
+            </Border>
+        </WrapPanel>
+
+        <!-- Barra de Status -->
+        <StatusBar DockPanel.Dock="Bottom" Background="#ECEEF2" BorderBrush="#D4D8DF" BorderThickness="0,1,0,0">
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusText}" Padding="4,1"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- Área Principal: Abas (Topo) + Detalhe/Preview (Base) -->
+        <Grid Margin="8,0,8,6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="3*" MinHeight="180"/>
+                <RowDefinition Height="5"/>
+                <RowDefinition Height="2*" MinHeight="140"/>
+            </Grid.RowDefinitions>
+
+            <TabControl Grid.Row="0" SelectedIndex="{Binding SelectedTabIndex}">
+                <TabItem Header="Janelas Detectadas">
+                    <DataGrid ItemsSource="{Binding Windows}"
+                              SelectedItem="{Binding SelectedWindow}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              SelectionMode="Single"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#ECEEF2"
+                              EnableRowVirtualization="True"
+                              VirtualizingPanel.IsVirtualizing="True"
+                              VirtualizingPanel.VirtualizationMode="Recycling"
+                              RowStyle="{StaticResource RowSeverityStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Hora" Binding="{Binding Hora}" Width="90"/>
+                            <DataGridTextColumn Header="Visível (ms)" Binding="{Binding FirstVisibleDisplay}" Width="85"/>
+                            <DataGridTextColumn Header="Vida Total (ms)" Binding="{Binding LifetimeDisplay}" Width="95"/>
+                            <DataGridTextColumn Header="Fim" Binding="{Binding FimDisplay}" Width="70"/>
+                            <DataGridTextColumn Header="Executável" Binding="{Binding ExeName}" Width="135"/>
+                            <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="62"/>
+                            <DataGridTextColumn Header="Confiabilidade" Binding="{Binding TrustLabel}" Width="170"/>
+                            <DataGridTextColumn Header="Comando / Processo Real" Binding="{Binding RealCommand}" Width="*"/>
+                            <DataGridTextColumn Header="Processo Pai" Binding="{Binding Parent}" Width="125"/>
+                            <DataGridTextColumn Header="Título da Janela" Binding="{Binding Title}" Width="190"/>
+                            <DataGridTextColumn Header="Print" Binding="{Binding ShotDisplay}" Width="125"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+
+                <TabItem Header="Processos Curtos (ETW)">
+                    <DataGrid ItemsSource="{Binding Processes}"
+                              SelectedItem="{Binding SelectedProcess}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              SelectionMode="Single"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#ECEEF2"
+                              EnableRowVirtualization="True"
+                              VirtualizingPanel.IsVirtualizing="True"
+                              VirtualizingPanel.VirtualizationMode="Recycling"
+                              RowStyle="{StaticResource RowSeverityStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Hora" Binding="{Binding Hora}" Width="90"/>
+                            <DataGridTextColumn Header="Duração (ms)" Binding="{Binding DurationDisplay}" Width="95"/>
+                            <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="65"/>
+                            <DataGridTextColumn Header="PPID" Binding="{Binding Ppid}" Width="65"/>
+                            <DataGridTextColumn Header="Imagem" Binding="{Binding ImageName}" Width="140"/>
+                            <DataGridTextColumn Header="Confiabilidade" Binding="{Binding TrustLabel}" Width="170"/>
+                            <DataGridTextColumn Header="Linha de Comando" Binding="{Binding Cmdline}" Width="*"/>
+                            <DataGridTextColumn Header="Teve Janela?" Binding="{Binding HadWindowDisplay}" Width="90"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+            </TabControl>
+
+            <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#D4D8DF"/>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*"/>
+                    <ColumnDefinition Width="5"/>
+                    <ColumnDefinition Width="2*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" BorderBrush="#D4D8DF" BorderThickness="1" Background="White">
+                    <TextBox Text="{Binding DetailText, Mode=OneWay}"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             FontFamily="Consolas"
+                             FontSize="12"
+                             VerticalScrollBarVisibility="Auto"
+                             BorderThickness="0"
+                             Padding="6"/>
+                </Border>
+
+                <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#D4D8DF"/>
+
+                <Border Grid.Column="2"
+                        BorderBrush="#D4D8DF"
+                        BorderThickness="1"
+                        Background="White"
+                        Padding="6"
+                        Cursor="Hand"
+                        MouseLeftButtonUp="Thumbnail_MouseLeftButtonUp">
+                    <Grid>
+                        <Image Source="{Binding ThumbnailImage}"
+                               Stretch="Uniform"
+                               Visibility="{Binding HasThumbnail, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="{Binding ThumbnailPlaceholder}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Foreground="#777777">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasThumbnail}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

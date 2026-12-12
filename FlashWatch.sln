@@ -1,0 +1,27 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlashWatch", "src\FlashWatch\FlashWatch.csproj", "{B7E3A8D1-4F21-4E5B-9C12-8A4C6F1E2D3A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B7E3A8D1-4F21-4E5B-9C12-8A4C6F1E2D3A}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{B7E3A8D1-4F21-4E5B-9C12-8A4C6F1E2D3A}.Debug|Any CPU.Build.0 = Debug|x64
+		{B7E3A8D1-4F21-4E5B-9C12-8A4C6F1E2D3A}.Debug|x64.ActiveCfg = Debug|x64
+		{B7E3A8D1-4F21-4E5B-9C12-8A4C6F1E2D3A}.Debug|x64.Build.0 = Debug|x64
+		{B7E3A8D1-4F21-4E5B-9C12-8A4C6F1E2D3A}.Release|Any CPU.ActiveCfg = Release|x64
+		{B7E3A8D1-4F21-4E5B-9C12-8A4C6F1E2D3A}.Release|Any CPU.Build.0 = Release|x64
+		{B7E3A8D1-4F21-4E5B-9C12-8A4C6F1E2D3A}.Release|x64.ActiveCfg = Release|x64
+		{B7E3A8D1-4F21-4E5B-9C12-8A4C6F1E2D3A}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
